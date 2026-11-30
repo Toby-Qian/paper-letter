@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>写一封信</title>
+<style>
+  :root{--bg:#17100b;--panel:#211710;--line:rgba(232,206,150,.18);--text:#f3e7cf;--muted:rgba(243,231,207,.6);--gold:#e3c17a;--warn:#ff8f7a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 "Noto Serif SC","Microsoft YaHei",serif;display:flex;overflow:hidden}
+  aside{width:420px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel)}
+  .scroll{flex:1;overflow:auto;padding:18px 20px 8px}
+  h1{font-size:18px;letter-spacing:.2em;color:var(--gold);margin-bottom:14px;font-weight:600}
+  .sec{margin-bottom:16px}
+  .sec>b{display:block;font-weight:normal;font-size:12px;letter-spacing:.24em;color:var(--muted);margin-bottom:6px}
+  .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+  input,textarea,select{width:100%;font:inherit;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:rgba(232,206,150,.55)}
+  textarea{min-height:150px;resize:vertical;line-height:1.7}
+  select option{background:#2a1d14}
+  label.small{display:block;font-size:12px;color:var(--muted);margin:6px 0 3px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{font:inherit;font-size:13px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:5px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .chips button i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.4)}
+  .chips button.on{border-color:var(--gold);background:rgba(227,193,122,.18);color:#fff3d6}
+  .styles button{font-size:14px;padding:8px 14px}
+  .lines{margin-top:8px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-family:"LXGW WenKai",serif;font-size:15px;line-height:1.75;color:#efe2c6;counter-reset:l}
+  .lines div{display:flex;gap:8px}.lines div::before{counter-increment:l;content:counter(l);width:16px;color:var(--muted);font-size:11px;text-align:right;padding-top:3px}
+  .meta{font-size:12px;color:var(--muted);margin-top:4px}.meta.bad{color:var(--warn)}
+  details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:14px}
+  summary{cursor:pointer;color:var(--muted);letter-spacing:.12em}
+  details[open] summary{margin-bottom:8px}
+  .foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px}
+  .btn{font:inherit;font-size:15px;letter-spacing:.2em;padding:11px 0;border-radius:10px;cursor:pointer;flex:1;border:1px solid rgba(232,206,150,.5);background:rgba(255,255,255,.04);color:var(--text)}
+  .btn.main{background:linear-gradient(180deg,#e9c97f,#c89a4a);color:#2a1a0c;border-color:transparent;font-weight:600}
+  .btn:disabled{opacity:.5;cursor:default}
+  main{flex:1;position:relative;min-width:0}
+  main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+  .tag{position:absolute;right:14px;bottom:14px;font-size:12px;color:var(--muted);background:rgba(0,0,0,.4);padding:4px 10px;border-radius:12px}
+  #result{position:fixed;inset:0;background:rgba(10,6,4,.78);display:none;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(6px)}
+  #result.on{display:flex}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;gap:20px;max-width:min(920px,94vw);max-height:92vh}
+  .card img{height:min(76vh,640px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .card .info{width:340px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  .card textarea{min-height:90px;font-size:12px;word-break:break-all}
+  .card .path{font-size:12px;color:var(--muted);word-break:break-all}
+  .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#2e2015;border:1px solid var(--line);padding:8px 16px;border-radius:18px;opacity:0;transition:opacity .3s;z-index:20}
+  .toast.on{opacity:1}
+  /* 激活码 */
+  #gate{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#2c1d13,#120b07 70%)}
+  #gate.off{display:none}
+  .gbox{width:min(380px,100%);text-align:center}
+  .gbox h2{font-weight:600;font-size:22px;letter-spacing:.3em;color:var(--gold);margin-bottom:6px}
+  .gbox p{color:var(--muted);font-size:13px;margin-bottom:22px;line-height:1.8}
+  .gbox input{text-align:center;font-size:22px;letter-spacing:.24em;padding:12px;text-transform:uppercase;margin-bottom:12px}
+  .gbox .btn{width:100%}
+  .gbox .err{color:var(--warn);font-size:13px;min-height:20px;margin-top:10px}
+  .pvbtn,.pvclose{display:none}
+  .card .dl{display:block;text-align:center;text-decoration:none}
+  /* 手机：表单整页滚动，预览点按钮全屏看 */
+  @media (max-width: 760px){
+    body{display:block;overflow:auto;height:auto}
+    aside{width:100%;border-right:0;min-height:100vh}
+    .scroll{overflow:visible;padding:18px 16px 90px}
+    .foot{position:fixed;left:0;right:0;bottom:0;background:var(--panel);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+    main{position:fixed;inset:0;z-index:20;display:none}
+    body.pv main{display:block}
+    .pvbtn{display:block}
+    .pvclose{display:block;position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;font:inherit;font-size:14px;padding:8px 16px;border-radius:20px;border:1px solid rgba(232,206,150,.5);background:rgba(26,16,10,.7);color:var(--text)}
+    .tag{display:none}
+    #result{align-items:flex-start;overflow:auto;padding:16px 0}
+    .card{flex-direction:column;align-items:center;max-height:none;padding:16px;gap:12px}
+    .card img{height:auto;width:min(78vw,360px)}
+    .card .info{width:100%}
+    .chips button{font-size:14px;padding:7px 12px}
+    input,textarea,select{font-size:16px}   /* 小于 16px 时 iPhone 点输入框会自动放大页面 */
+    #replay{display:none}
+  }
+</style>
+  <script type="module" crossorigin src="./assets/write-Bq9nXf2V.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/700-DzvxylPe.js">
+  <link rel="stylesheet" crossorigin href="./assets/700-DmcB1RAl.css">
+</head>
+<body data-self="1">
+<div id="gate"><div class="gbox">
+  <h2>写 一 封 信</h2>
+  <p>输入店家发给你的激活码，<br>写好后会生成一个链接和二维码，发给 TA 就能拆信。</p>
+  <input id="code" maxlength="12" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button class="btn main" id="unlock">开始写信</button>
+  <div class="err" id="gateErr"></div>
+</div></div>
+<aside>
+  <div class="scroll">
+    <h1>写 一 封 信</h1>
+    <div class="sec"><b>款式</b><div class="chips styles" id="styles"></div></div>
+    <div class="sec"><b>收信人 · 署名</b>
+      <div class="row"><input id="to" maxlength="6" placeholder="收信人（≤6 字）"><input id="from" maxlength="6" placeholder="署名（≤6 字）"></div>
+      <label class="small">称呼（第一行）</label><input id="greeting" maxlength="14">
+    </div>
+    <div class="sec"><b>正文</b>
+      <select id="sample"></select>
+      <label class="small">可以选一段范文再改，也可以自己写；会自动按卡面宽度折行（每行约 12 字，最多 9 行）</label>
+      <textarea id="body"></textarea>
+      <div class="lines" id="lines"></div>
+      <div class="meta" id="lineMeta"></div>
+      <label class="small">落款日期</label><input id="date" maxlength="20">
+    </div>
+    <div class="sec"><b>信封背面（选填）</b>
+      <label class="small">拆信前翻到信封背面能看到的话，最多 2 行、每行 16 字；留空写款式自带的小字</label>
+      <textarea id="backNote" rows="2" style="min-height:56px" placeholder="如：拆开之前，先猜猜是谁写的"></textarea>
+    </div>
+    <details><summary>封面文字</summary>
+      <label class="small">封面大字（≤6 字）</label><input id="title" maxlength="6">
+      <label class="small">英文小字</label><input id="sub" maxlength="22">
+      <label class="small">年份</label><input id="year" maxlength="6">
+    </details>
+    <details id="more"><summary>外观装饰（不选就用款式默认）</summary>
+      <label class="small">信封</label><div class="chips" data-k="envelope"></div>
+      <label class="small">信封内衬</label><div class="chips" data-k="liner"></div>
+      <label class="small">火漆颜色</label><div class="chips" data-k="seal"></div>
+      <label class="small">火漆印纹</label><div class="chips" data-k="sealMotif"></div>
+      <label class="small">烫金</label><div class="chips" data-k="foil"></div>
+      <label class="small">卡纸</label><div class="chips" data-k="paper"></div>
+      <label class="small">信纸样式</label><div class="chips" data-k="stationery"></div>
+      <label class="small">墨水颜色</label><div class="chips" data-k="ink"></div>
+      <label class="small">手写字体</label><div class="chips" data-k="font"></div>
+      <label class="small">卡面贴饰</label><div class="chips" data-k="sticker"></div>
+      <label class="small">桌面</label><div class="chips" data-k="table"></div>
+    </details>
+    <details><summary>更多（首字母火漆、定时开启、音乐）</summary>
+      <label class="small">火漆首字母（1～2 个字母，留空用主题图案）</label><input id="sealText" maxlength="2">
+      <label class="small">定时开启（到点前打不开，显示倒计时）</label><input id="openAt" type="datetime-local">
+      <label class="small"><input id="music" type="checkbox" checked style="width:auto"> 背景音乐</label>
+    </details>
+  </div>
+  <div class="foot"><button class="btn pvbtn" id="pvOpen">预 览</button><button class="btn" id="replay">重播预览</button><button class="btn main" id="make">生 成</button></div>
+</aside>
+<main><button class="pvclose" id="pvClose">返回填写</button><iframe id="preview" title="预览"></iframe><div class="tag">实时预览（点信封可以拆开）</div></main>
+
+<div id="result"><div class="card">
+  <img id="poster" alt="海报">
+  <div class="info">
+    <b style="color:var(--gold);letter-spacing:.2em">写好啦</b>
+    <label class="small">把链接或海报发给 TA。海报：手机上长按图片保存，电脑点下面的按钮下载</label>
+    <a class="btn dl" id="dlPoster" download="给TA的信.png">保存海报</a>
+    <label class="small">链接</label><textarea id="link" readonly></textarea>
+    <div class="row"><button class="btn" id="copyLink">复制链接</button><button class="btn" id="copyMsg">复制话术</button></div>
+    <label class="small">附一句话（可以改）</label><textarea id="msg"></textarea>
+    <div class="path">想改内容：关掉这个窗口改完再点“生成”，会得到新链接。</div>
+    <div class="row"><button class="btn" id="openLink">新窗口打开</button><button class="btn main" id="closeResult">关闭</button></div>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+</body>
+</html>
