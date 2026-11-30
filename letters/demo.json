@@ -1,7 +1,7 @@
 {
-  "to": "小满",
-  "from": "阿哲",
-  "greeting": "小满：",
+  "to": "年糕",
+  "from": "Leo",
+  "greeting": "年糕：",
   "body": ["这是用链接参数打开的示例信。", "改这份 JSON，", "就能换收信人、正文和信封颜色。"],
   "envelope": "kraft",
   "seal": "green"
