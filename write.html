@@ -79,21 +79,22 @@
     #replay{display:none}
   }
 </style>
-  <script type="module" crossorigin src="./assets/write-DbQMKBs9.js"></script>
+  <script type="module" crossorigin src="./assets/write-8uHOEZAd.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/700-DzvxylPe.js">
   <link rel="stylesheet" crossorigin href="./assets/700-DmcB1RAl.css">
 </head>
 <body data-self="1">
 <div id="gate"><div class="gbox">
   <h2>写 一 封 信</h2>
-  <p>输入店家发给你的激活码，<br>写好后会生成一个链接和二维码，发给 TA 就能拆信。</p>
-  <input id="code" maxlength="12" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <p>请用店家发给你的写信链接打开这个页面（24 小时内有效）。<br>如果是从别处进来的，把店家发的整条链接粘贴到下面。</p>
+  <input id="code" placeholder="粘贴店家发的链接" autocomplete="off" spellcheck="false" style="font-size:16px;letter-spacing:0;text-transform:none">
   <button class="btn main" id="unlock">开始写信</button>
   <div class="err" id="gateErr"></div>
 </div></div>
 <aside>
   <div class="scroll">
     <h1>写 一 封 信</h1>
+    <div class="meta" id="validTill" style="margin:-8px 0 14px"></div>
     <div class="sec"><b>款式</b><div class="chips styles" id="styles"></div></div>
     <div class="sec"><b>收信人 · 署名</b>
       <div class="row"><input id="to" maxlength="6" placeholder="收信人（≤6 字）"><input id="from" maxlength="6" placeholder="署名（≤6 字）"></div>
