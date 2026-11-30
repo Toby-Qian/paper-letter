@@ -70,10 +70,17 @@
   #loading .seal{fill:#9c2a2a;animation:seal 1.8s ease-in-out infinite;transform-origin:27px 22px}
   @keyframes seal{50%{transform:scale(1.12);fill:#b8383a}}
   #loading span{max-width:80vw;text-align:center;line-height:1.8}
+  /* 等待时的短句：加载中、定时开启倒计时中显示，按主题轮换 */
+  #muse{position:fixed;left:0;right:0;bottom:calc(15vh + env(safe-area-inset-bottom));z-index:9;text-align:center;pointer-events:none;
+    padding:0 28px;font-size:14px;line-height:1.9;letter-spacing:.14em;color:rgba(246,234,208,.72);text-shadow:0 1px 8px rgba(0,0,0,.7);
+    opacity:0;transition:opacity 1s ease}
+  #muse.on{opacity:1}
+  #muse::before{content:"";display:block;width:28px;height:1px;margin:0 auto 12px;background:rgba(232,206,150,.5)}
+  #muse.gone{display:none}
   #loading.done{opacity:0;pointer-events:none}
   body.shot>*:not(#stage),body.shot::after{display:none!important}
 </style>
-  <script type="module" crossorigin src="./assets/index-cHhqyRlN.js"></script>
+  <script type="module" crossorigin src="./assets/index-CaVxW_DI.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DmcB1RAl.css">
 </head>
 <body>
@@ -90,6 +97,7 @@
 <button class="style-btn" id="styleBtn">样式</button>
 <div class="panel" id="panel"></div>
 <div id="intro"><div class="k">TO</div><div class="n" id="introTo"></div><div class="rule"><i></i><b></b><i></i></div><div class="f" id="introFrom"></div></div>
+<div id="muse"></div>
 <div id="loading"><svg viewBox="0 0 54 40"><rect class="env" x=".6" y=".6" width="52.8" height="38.8" rx="2"/><path class="env" d="M.6 1.5 27 23 53.4 1.5"/><circle class="seal" cx="27" cy="22" r="5"/></svg><span>信件送达中</span></div>
 <script>
   // 加载兜底：出错时把原因写在加载页上，可点击重试；网络慢时提示还在加载；浏览器太旧时说明原因
@@ -114,6 +122,40 @@
     });
     setTimeout(function () { say("网络有点慢，还在加载，请稍等…", false); }, 15000);
     setTimeout(function () { say("加载时间太长了，可以换个网络（Wi-Fi / 流量）再试", true); }, 45000);
+  })();
+</script>
+<script>
+  // 等待短句（原创），按主题挑选；主题取自链接参数 theme，或链接 #c= 里信件的 t 字段
+  window.__MUSES = {
+    christmas: ["雪落下来的声音，像有人在轻轻敲门。", "冬天最好的事，是有人记得你怕冷。", "窗上的雾气里，写过一个名字。", "热可可要趁热喝，想念要趁早说。",
+      "有些问候，要走过一整个冬天才到。", "邮差在雪地里，留下一行很慢的脚印。", "今晚的灯，会为晚归的人多亮一会儿。", "把一年的好运气，折进这一张纸里。"],
+    love: ["喜欢一个人，连等待都是甜的。", "风把花瓣吹过来，像替谁说了句想你。", "有些话写在纸上，才敢慢慢说完。", "和你走过的路，后来都开了花。",
+      "想见的人，总是值得多等一会儿。", "这封信路过了好几个春天。", "心跳比邮差先到了一步。", "认真写下的名字，会被认真读完。"],
+    birthday: ["蜡烛已经点上，就等你来许愿。", "又长大一岁，也又被爱了一年。", "彩带正在路上，礼物正在拆封。", "今天的蛋糕，糖放得比平时多一点。",
+      "愿望要小声说，才会被听见。", "有人记得你的生日，这本身就是礼物。", "气球飘得很慢，因为装满了祝福。", "先别急，好事都在路上。"],
+    newyear: ["灯笼挂起来了，家就近了。", "一年到头，最想听的还是那句“到家了吗”。", "梅花开的时候，信也该到了。", "把团圆写进信里，寄给远方的家。",
+      "年夜饭的香味，飘了很远很远。", "新的一年，从一封家书开始。", "门口的春联，还是去年那句好话。", "等信的时候，就当是在等一场团圆。"],
+  };
+  (function () {
+    var th = new URLSearchParams(location.search).get("theme");
+    if (!th) {
+      var m = /[#&]c=([\w-]+)/.exec(location.hash);
+      if (m) try {
+        var bin = atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        th = JSON.parse(new TextDecoder().decode(u)).t;
+      } catch (e) { /* 读不出就用默认 */ }
+    }
+    var list = window.__MUSES[th] || window.__MUSES.christmas, el = document.getElementById("muse");
+    var k = Math.floor(Math.random() * list.length), timer = 0, swap = 0, stopped = false;
+    function show() { el.textContent = list[k % list.length]; k++; el.classList.add("on"); }
+    function next() { el.classList.remove("on"); swap = setTimeout(show, 1000); }
+    window.__muse = {
+      // start(true)：倒计时时由页面主动打开；自动启动（加载慢时）在 stop 之后不再生效
+      start: function (force) { if (timer || (stopped && !force)) return; el.classList.remove("gone"); show(); timer = setInterval(next, 4500); },
+      stop: function () { stopped = true; clearInterval(timer); clearTimeout(swap); timer = 0; el.classList.remove("on"); setTimeout(function () { if (!timer) el.classList.add("gone"); }, 1000); },
+    };
+    setTimeout(window.__muse.start, 600);   // 很快就加载完的话不闪一下
   })();
 </script>
 <script nomodule>document.getElementById("loading").querySelector("span").textContent = "浏览器版本太旧，请升级微信或换系统浏览器打开";</script>
